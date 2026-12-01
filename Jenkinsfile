@@ -36,7 +36,10 @@ pipeline {
         catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
           sh '''
             docker rm -f zap || true
-            docker run --name zap --network $NET ghcr.io/zaproxy/zaproxy:stable \
+            docker volume rm -f zapwrk || true
+            docker volume create zapwrk
+            docker run --name zap --user root --network $NET -v zapwrk:/zap/wrk:rw \
+              ghcr.io/zaproxy/zaproxy:stable \
               zap-baseline.py -t http://appsegura:5000/?input=test -r zap_report.html
           '''
         }
