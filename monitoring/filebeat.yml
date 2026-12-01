@@ -1,0 +1,9 @@
+filebeat.inputs:
+  - type: filestream
+    id: appsegura
+    paths: ["/logs/*.log"]
+    parsers:
+      - ndjson:
+          target: ""
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]

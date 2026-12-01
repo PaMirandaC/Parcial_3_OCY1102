@@ -27,7 +27,26 @@ pipeline {
         sh '''
           docker rm -f appsegura || true
           docker run -d --name appsegura --network $NET -p 5000:5000 $IMAGE
+          sleep 5
         '''
+      }
+    }
+    stage('OWASP ZAP') {
+      steps {
+        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+          sh '''
+            docker rm -f zap || true
+            docker run --name zap --network $NET ghcr.io/zaproxy/zaproxy:stable \
+              zap-baseline.py -t http://appsegura:5000/?input=test -r zap_report.html
+          '''
+        }
+      }
+      post {
+        always {
+          sh 'docker cp zap:/zap/wrk/zap_report.html . || true'
+          sh 'docker rm -f zap || true'
+          archiveArtifacts artifacts: 'zap_report.html', allowEmptyArchive: true
+        }
       }
     }
   }
