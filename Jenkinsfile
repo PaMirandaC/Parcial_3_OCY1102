@@ -2,7 +2,7 @@ pipeline {
   agent any
   environment {
     IMAGE = 'appsegura'
-    NET   = 'formativa_3_default'
+    NET   = 'monitoring_default'
   }
   stages {
     stage('Build') {
