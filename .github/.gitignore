@@ -1,6 +1,0 @@
-.venv/
-__pycache__/
-logs/
-*.pkl
-zap-report.html
-bandit-report.txt
